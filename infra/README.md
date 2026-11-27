@@ -1,5 +1,7 @@
 # Infra
 
+[Назначение и основные сценарии использования](docs/README.md)
+
 Infrastructure configuration: Nginx reverse proxy, observability stack, and Kubernetes manifests.
 
 PostgreSQL is pinned to 18.6. Before starting this version with existing PostgreSQL 17 data,

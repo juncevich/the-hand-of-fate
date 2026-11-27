@@ -55,6 +55,22 @@ infra/
   workflows/  backend.yml, frontend.yml, bot.yml, deploy.yml, server-setup.yml
 ```
 
+## Документация подпроектов
+
+Назначение компонентов и основные сценарии использования:
+
+| Компонент | Документация |
+|---|---|
+| Backend | [Бизнес-правила, API и уведомления](backend/docs/README.md) |
+| Frontend | [Веб-интерфейс и пользовательские сценарии](frontend/docs/README.md) |
+| Bot | [Работа с голосованиями через Telegram](bot/docs/README.md) |
+| Simulation | [Функциональные сценарии через API и Keycloak](simulation/docs/README.md) |
+| E2E | [Браузерные проверки](e2e/docs/README.md) |
+| Perf | [Проверка доступности и нагрузочные сценарии](perf/docs/README.md) |
+| API | [REST-контракт и генерация моделей](api/docs/README.md) |
+| Proto | [gRPC-контракт и генерация кода](proto/docs/README.md) |
+| Infra | [Окружения, мониторинг и инфраструктура](infra/docs/README.md) |
+
 ## Tech Stack
 
 | Component    | Language / Runtime | Key Libraries                              |

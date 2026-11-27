@@ -1,5 +1,7 @@
 # perf — Load & Performance Tests
 
+[Назначение и основные сценарии использования](docs/README.md)
+
 Gatling 3.16.1 + Kotlin. Standalone Gradle project targeting the backend REST API.
 
 ## Structure

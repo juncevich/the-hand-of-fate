@@ -1,5 +1,7 @@
 # The Hand of Fate — Telegram Bot
 
+[Назначение и основные сценарии использования](docs/README.md)
+
 Telegram-based interface for [The Hand of Fate](../README.md). Users can link their account, manage votes, trigger draws, and view results without opening the web UI.
 
 ## Architecture

@@ -1,5 +1,7 @@
 # Frontend
 
+[Назначение и основные сценарии использования](docs/README.md)
+
 React SPA for The Hand of Fate — vote management and account settings.
 
 ## Tech Stack

@@ -1,5 +1,7 @@
 # Proto
 
+[Назначение и основные сценарии использования](docs/README.md)
+
 Shared protobuf definitions for the gRPC channel between the backend and the Telegram bot.
 
 **Source:** `fate/v1/fate.proto` — package `fate.v1`, service `FateService`

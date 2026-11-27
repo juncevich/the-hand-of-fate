@@ -1,5 +1,7 @@
 # Simulation
 
+[Назначение и основные сценарии использования](docs/README.md)
+
 Go-based user-behaviour simulator for the Hand of Fate backend. Each run signs up fresh random users on Keycloak's own pages (docs/adr/0001) and walks them through realistic API flows to verify that all endpoints work end-to-end.
 
 ## Purpose

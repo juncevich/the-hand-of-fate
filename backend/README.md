@@ -1,5 +1,7 @@
 # Backend
 
+[Назначение и основные сценарии использования](docs/README.md)
+
 Kotlin + Spring Boot REST API and gRPC server for The Hand of Fate.
 
 ```
