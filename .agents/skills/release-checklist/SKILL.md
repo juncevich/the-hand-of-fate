@@ -1,80 +1,102 @@
 ---
 name: release-checklist
-description: Use before pushing/merging to main, or when asked "is this ready to ship" — runs the same checks CI enforces across backend, frontend, bot, proto and the Kubernetes/compose infra so failures are caught locally instead of in the pipeline.
+description: Check CI readiness for changed components across backend, frontend, bot, perf, simulation, API contracts, browser tests and infrastructure before pushing or merging.
 ---
 
 # release-checklist
 
-Runs the local equivalent of what `backend.yml` / `frontend.yml` / `bot.yml` / `k8s.yml` CI jobs check, per component touched.
+Use `.github/workflows/*.yml` as the authority for exact commands, versions and path filters. Read the relevant workflows before running checks. This skill checks readiness; it does not authorize publishing or deployment.
 
-## 1. Figure out what changed
+## Scope and prerequisites
 
-```bash
-git status
-git diff --stat main...HEAD
-```
-Only run the checks for components actually touched (backend / frontend / bot / proto / perf / simulation / infra) — no need to run everything for a docs-only change.
+Inspect `git status --short`, the working-tree diff and the branch diff against the intended base (including staged and untracked files). Run checks for affected components and contract consumers. Documentation-only changes need relevant documentation/harness checks, not the whole application suite.
 
-## 2. Backend (if `backend/` or `proto/` changed)
+Use the repository's JDK/Gradle, Node (`frontend/.nvmrc`) and Go (`go.mod`) versions. Install npm dependencies with `npm ci` when needed. Backend integration tests require Docker for Testcontainers (PostgreSQL, RustFS, Keycloak); theme packaging requires JDK and Maven. Report missing prerequisites as skipped/blocked checks rather than claiming success.
+
+## Backend (`backend/`, `proto/`, or `api/openapi.yaml`)
 
 ```bash
 cd backend
-./gradlew spotlessCheck    # formatting — CI will fail on drift; run spotlessApply locally if it fails
-./gradlew detekt           # static analysis
-./gradlew test             # full unit test suite
+./gradlew generateProto
+./gradlew spotlessCheck detekt check bootJar
 ```
-If `proto/` changed, also run the `proto-sync` skill first — CI regenerates stubs, stale checked-in generated code isn't the actual gate but consumers using outdated fields will fail compilation/tests.
 
-## 3. Frontend (if `frontend/` changed)
+`test` alone runs only unit tests. `check` includes `integrationTest`, OpenAPI snapshot comparison and merged JaCoCo coverage verification (95% lines / 85% branches). Reports: `build/reports/tests/` and `build/reports/jacoco/test/`. `ModularityTest` is included in unit tests; rerun it separately only for focused feedback.
+
+For REST controller/DTO changes, run `make openapi` from root and review the spec and both generated clients together.
+
+## Frontend (`frontend/` or `api/openapi.yaml`)
 
 ```bash
 cd frontend
+npm run check:api
 npm run lint
 npm test
-npm run build     # catches TS errors that vitest alone won't
+npm run build-keycloak-theme
 ```
 
-## 4. Bot (if `bot/` or `proto/` changed)
+`npm run build` is useful SPA feedback; the full CI build also packages the Keycloak login/email theme.
+
+## Proto and bot (`proto/` or `bot/`)
+
+From root, run `buf lint` and, for compatibility against the intended PR base, `buf breaking --against '.git#branch=origin/main'` (substitute the actual base if different). Run `make proto` after protobuf changes and update both consumers; use `proto-sync` for mapping guidance.
 
 ```bash
 cd bot
-gofmt -l . | grep -v '^gen/'          # must print nothing
+test -z "$(gofmt -l .)"
 go vet ./...
 go run honnef.co/go/tools/cmd/staticcheck@latest ./...
 go test ./...
 go build -o /dev/null ./cmd/bot
 ```
 
-## 5. Simulation (if `simulation/` or backend API behavior changed)
+Do not exclude generated Go files from the formatting gate; CI checks the entire component.
 
-Not part of CI gating but a good smoke test before a risky merge — requires a running backend:
+## Simulation (`simulation/`, REST behavior or contract changes)
+
 ```bash
 cd simulation
-go run ./cmd/simulate     # runs all scenarios: session, simple, fair, options
+go generate ./...
+git diff --exit-code -- internal/client/models.gen.go
+test -z "$(gofmt -l .)"
+go vet ./...
+go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+go test ./...
+go build -o /dev/null ./cmd/simulate
 ```
-Exits 1 and prints `FAIL <scenario>: <error>` on first failure.
 
-## 6. Module boundaries (backend only, if package structure changed)
+These are CI gates. Live scenarios are additional checks and run in the E2E workflow. They need backend, Keycloak through the SPA origin, and Mailpit; use `e2e-scenario` for local/minikube URLs. After intentional regeneration, review and stage generated changes before interpreting a clean-diff check; never discard them just to pass it.
+
+## Perf (`perf/`)
 
 ```bash
-cd backend && ./gradlew test --tests "*.ModularityTest"
+cd perf
+./gradlew spotlessCheck detekt compileGatlingKotlin
 ```
 
-## 7. Kubernetes / compose infra (if `infra/k8s/`, `infra/nginx/`, `infra/monitoring/`, `docker-compose*.yml` or `k8s-*.sh` changed)
+CI compiles the simulations; `gatlingRun` requires a running target and is a separate load test.
+
+## REST contract (`api/`)
+
+Run the Redocly lint and oasdiff breaking commands with versions pinned in `.github/workflows/api.yml`. Compare against the actual PR base. Intentional breaks need a reason in `api/accepted-breaking-changes.txt` and updates to all consumers; frontend and simulation generated-code checks apply as well.
+
+## Infrastructure and browser E2E
+
+For Kubernetes/nginx/monitoring/compose changes, run `make k8s-check` (Go + Docker, no cluster). Keep shared third-party image tags aligned between compose and Kubernetes.
+
+For full-stack validation, deploy the e2e overlay using `dev-environment`, then run `make k8s-e2e` from root and in `e2e/`:
 
 ```bash
-make k8s-check     # = infra/k8s/check.sh: overlays render, kubeconform, collector/Loki/Tempo/nginx
-                   #   configs, dashboard JSON, compose↔k8s image versions, shellcheck (Go + Docker)
+npm run typecheck
+npx playwright test --shuffle
 ```
-A third-party image bumped in `docker-compose*.yml` must be bumped in the manifests too (and vice versa) — the check fails otherwise.
 
-`e2e.yml` (full stack on minikube + simulation) also runs for backend/frontend/simulation changes. Locally, only when a cluster is affordable: `K8S_OVERLAY=e2e ./k8s-start.sh && make k8s-e2e` — needs Docker Hub access.
+The stack must already be running; the e2e overlay supplies the mock social identity provider and registration rate limits. `make k8s-e2e` does not run Playwright. Use the printed shuffle seed to replay order-dependent failures. Read workflow path filters to determine applicability.
 
-## 8. Deploy-path sanity (only if `.github/workflows/` or `infra/` changed)
+Deployment workflows are manual, and production Keycloak setup is deferred. If changing deployment files, inspect artifact names, secrets/configuration and systemd wiring; do not report the legacy production path ready without resolving its documented Keycloak gap.
 
-- Confirm `deploy-*.yml` still references the correct artifact name and systemd service.
-- Confirm any new required env var is added both to `AGENTS.md`'s Key Environment Variables table and to the GitHub Secrets list, and that `server-setup.yml` / `.env` writing steps in the deploy workflow stay consistent.
+## Harness and reporting
 
-## Summary format
+For agent instructions or skills, run `make harness-check`. Edit skills directly in `.agents/skills/`.
 
-Report pass/fail per component actually checked — don't claim a component is "clean" if its checks weren't run.
+Report checks run, outcomes and any unmet prerequisites. Distinguish focused feedback from full CI parity; do not rerun successful suites without a new change or unresolved failure.

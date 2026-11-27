@@ -1,6 +1,6 @@
-# CLAUDE.md
+# Project reference for agents
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Detailed architecture, environment and delivery reference. Start with [AGENTS.md](../AGENTS.md); read the sections relevant to the task. Build files and workflows are authoritative when this reference drifts.
 
 ## Project
 
@@ -88,7 +88,7 @@ make k8s-dev-down                    # `tilt down` — removes the workloads, ke
 
 **Default demo user** (Keycloak realm `fate`, `infra/keycloak/realm-dev/` — dev/e2e only): `admin@admin.com` / `admin123` (the realm's password policy needs 8+ characters). Its `users` row is created on the first request. Migration V7 once seeded it for the app's own login; its Flyway placeholder `seedDemoUser` stays `false` everywhere (Flyway fails on an unresolved placeholder, and an applied migration can't change).
 
-Existing PostgreSQL 17 volumes require [migration to PostgreSQL 18](infra/POSTGRES_UPGRADE.md) before running the updated stack. Compose explicitly preserves its previous PGDATA path so an old cluster cannot be silently replaced by a new empty database.
+Existing PostgreSQL 17 volumes require [migration to PostgreSQL 18](../infra/POSTGRES_UPGRADE.md) before running the updated stack. Compose explicitly preserves its previous PGDATA path so an old cluster cannot be silently replaced by a new empty database.
 
 ### Backend (Kotlin + Gradle)
 ```bash
@@ -102,7 +102,7 @@ cd backend
 ./gradlew bootJar                # build fat JAR
 ./gradlew detekt                 # static analysis (detekt 2.0.0-alpha.6, full analysis of main/test/integrationTest)
 ./gradlew detektBaselineMain detektBaselineTest detektBaselineIntegrationTest  # rewrite detekt-baseline-<sourceSet>.xml
-./gradlew spotlessCheck          # formatting check (Spotless 8.10.4 / ktlint)
+./gradlew spotlessCheck          # formatting check (Spotless 8.11.0 / ktlint)
 ./gradlew spotlessApply          # auto-fix formatting
 ```
 - `backend/detekt.yml` serves two engines: Gradle runs detekt 2.x (`allowed*` limits), the IntelliJ detekt plugin still bundles detekt 1.23 (`threshold*` keys = the 2.x limit + 1). The 1.x keys are listed in `config.excludes`, so detekt 2's config validation skips them — change both when changing a limit. In the plugin: config `backend/detekt.yml`, formatting rules off (spotless owns formatting). The baselines stay empty: the plugin can't match detekt 2's baseline ids, so a deliberate exception is a `@Suppress("<Rule>")` with a reason at the declaration, which both engines honour

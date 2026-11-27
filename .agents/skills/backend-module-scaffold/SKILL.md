@@ -38,13 +38,15 @@ Spring Modulith treats a module's **base package as its API and every sub-packag
 ## Tests (MockK, no Spring context)
 
 - Service tests: pure unit tests with MockK — do not spin up a Spring context.
-- Controller tests: use `MockMvcBuilders.standaloneSetup()` (Spring Boot 4.0 removed `@WebMvcTest`).
+- Controller tests: use `MockMvcBuilders.standaloneSetup()` as this repository does.
   - Explicitly register `AuthenticationPrincipalArgumentResolver` and `PageableHandlerMethodArgumentResolver` if the controller uses `@AuthenticationPrincipal` or `Pageable`.
   - Set `SecurityContextHolder` directly in `@BeforeEach` for `@AuthenticationPrincipal` endpoints.
-  - Include ALL required non-null JSON fields in request bodies — Kotlin default params don't apply at the JSON/Jackson 3.x level.
+  - Include required constructor fields in request bodies. Distinguish omitted fields with defaults from explicit null; follow configured Jackson 3 Kotlin behavior and serialization tests.
   - Construct `PageImpl` as `PageImpl(content, pageable, total)` — the single-arg constructor breaks serialization.
 - Generic error responses: `ErrorHandler`'s 500 handler masks exception details — assert on `"Internal server error"` title, not the original exception message.
 - After scaffolding, run `./gradlew test --tests "*.ModularityTest"` to confirm module boundaries weren't violated.
+
+After REST controller/DTO changes, set operation IDs and response statuses, run `make openapi`, and include the spec and both generated clients.
 
 ## Formatting / lint
 

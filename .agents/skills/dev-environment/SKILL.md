@@ -88,14 +88,14 @@ Manifests: `infra/k8s/base` (apps + nginx gateway) → `overlays/local` (Postgre
 2. **`WARNING: ... doesn't run the docker runtime`** or **`port N isn't published`** from `k8s-start.sh` — the cluster predates a change (Tilt needs the docker runtime; host ports are fixed when the node is created). Recreate: `./k8s-stop.sh --delete && ./k8s-start.sh` (wipes cluster data).
 3. **Image pulls / builds fail with `lookup auth.docker.io ... no such host`** — Docker Hub is unreachable from this network (seen without VPN). Nothing in the repo can fix it: restore access and retry. A fresh cluster needs every third-party image pulled again; images already in the host's Docker cache can be copied in with `minikube -p hand-of-fate image load <image>`.
 4. **App not answering on :30080 right after a resume** — `k8s-start.sh` waits for a 401 from `/api/v1/votes` through the gateway; if it times out, check the backend pod (Postgres init container, startup probe) and the gateway pod.
-5. **Simulation fails with 429 / 503** — the backend allows 10 auth requests/min per IP (429) and the gateway nginx 5/min (503). Run it against the backend directly via port-forward and deploy the e2e overlay (`K8S_OVERLAY=e2e ./k8s-start.sh --skip-build`), as `infra/k8s/e2e.sh` does.
+5. **Simulation fails with 429 / 503** — inspect Keycloak brute-force protection and gateway limits on POSTs to Keycloak forms. Use the e2e overlay (`K8S_OVERLAY=e2e ./k8s-start.sh --skip-build`) for repeated registration flows. Backend port-forwarding does not bypass Keycloak form limits.
 6. **Tilt says it must target `hand-of-fate`** — start it via `make k8s-dev` (passes `--context`). Another Tilt instance already on :10350 means one is running (possibly in another terminal) — don't start a second one or redeploy underneath it without stopping it first.
 7. **Empty Grafana panels** — bot panels stay empty unless the bot runs (needs `BOT_TOKEN`); `notification_*` panels stay empty until a delivery fails; Loki pod logs exist only in minikube (the collector tails `/var/log/pods`).
 
 ## Running backend/frontend/bot independently (if not using dev-start.sh)
 
 ```bash
-cd backend && ./gradlew bootRun     # needs postgres on :5432 and SPRING_PROFILES_ACTIVE=dev
+cd backend && ./gradlew bootRun     # needs infra; bootRun defaults to dev unless explicitly overridden
 cd frontend && npm run dev
 cd bot && go run ./cmd/bot          # needs BOT_TOKEN and backend gRPC reachable
 ```

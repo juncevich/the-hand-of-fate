@@ -76,3 +76,8 @@ k8s-e2e:
 # Locally against dev-start.sh: E2E_BASE_URL=http://localhost:3000 E2E_MAILPIT_URL=http://localhost:8025
 e2e-web:
 	cd e2e && npm ci && npx playwright install chromium && npx playwright test
+
+# Agent instructions and skill metadata (Python 3; no services).
+.PHONY: harness-check
+harness-check:
+	python3 scripts/check-harness.py

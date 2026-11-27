@@ -13,15 +13,13 @@ Adds a new Flyway migration to `backend/src/main/resources/db/migration/` follow
    ```bash
    ls backend/src/main/resources/db/migration/
    ```
-   Current history (from AGENTS.md, verify against actual files — this list can be stale):
-   - V1 users, V2 votes (enum types), V3 vote_participants, V4 draw_history, V5 refresh_tokens,
-     V6 telegram_link_tokens, V7 demo user seed (placeholder-gated), V8 vote_options
+   Determine the highest numeric version from actual files, not lexical filename order.
    - Next migration is `V{n+1}__description.sql` — snake_case description, matches existing filename style exactly.
 
 2. **Check if the change needs a domain-level companion change**, not just SQL:
    - New/changed table → new JPA entity in `<module>/persistence/entity/`, repository in `.../jpa/`, adapter in `.../adapter/`, mapper in `.../mapper/`, and a plain domain class in `.../domain/` (no JPA annotations there — hexagonal architecture, see AGENTS.md).
    - New enum type → mirror it in Kotlin (see how `vote_mode` / `vote_status` are handled from V2).
-   - Seed/test-only data → gate behind a Flyway placeholder like `seedDemoUser` (V7 pattern): default `false`, set `true` only for `dev`/`test` profiles in the relevant `application-*.yml`. Never seed data unconditionally in a migration that runs in production.
+   - Seed/test-only data → gate behind a Flyway placeholder like `seedDemoUser` (V7 pattern): keep the historical `seedDemoUser` false in every profile. Demo identities now live in `infra/keycloak/realm-dev/`. Never seed data unconditionally in a migration that runs in production.
 
 3. **Idempotency**: seed/data migrations should use idempotent inserts (`ON CONFLICT DO NOTHING` or equivalent) — follow the V7 pattern if touching seed data.
 
@@ -29,10 +27,12 @@ Adds a new Flyway migration to `backend/src/main/resources/db/migration/` follow
 
 5. **After writing the migration**, run the backend test suite — Flyway runs migrations against a real/test Postgres via Testcontainers or the configured test datasource:
    ```bash
-   cd backend && ./gradlew test
+   cd backend && ./gradlew integrationTest
    ```
 
-6. **Run `ModularityTest`** if the change touches entity/adapter placement across module boundaries:
+6. **Refresh the IDE schema** with `make db-schema` from root (Docker required; output is gitignored).
+
+7. **Run `ModularityTest`** if the change touches entity/adapter placement across module boundaries:
    ```bash
    ./gradlew test --tests "*.ModularityTest"
    ```

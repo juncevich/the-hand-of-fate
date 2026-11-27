@@ -14,14 +14,16 @@ Ask or infer which project(s) to audit if not obvious from context: `backend`, `
 ## Backend / perf (Kotlin + Gradle)
 
 ```bash
-cd backend   # or perf
+cd backend
 ./gradlew detekt          # static analysis — read the actual findings, don't just report pass/fail
 ./gradlew spotlessCheck   # formatting drift (ktlint) — run spotlessApply to fix, don't hand-edit
-./gradlew test            # regressions
+./gradlew check           # unit + integration tests, OpenAPI drift, JaCoCo thresholds (Docker required)
 ./gradlew test --tests "*.ModularityTest"   # hexagonal module-boundary violations (backend only)
 ```
+For `perf/`, use `./gradlew spotlessCheck detekt compileGatlingKotlin`; live load runs are separate.
+
 - Detekt findings live in `backend/build/reports/detekt/`; read the actual report, summarize real issues (complexity, unused code, naming) rather than just the pass/fail count.
-- Watch specifically for violations of this repo's hexagonal convention: JPA annotations leaking into `domain/`, or one module's `internal/` package reached into from outside — `ModularityTest` catches structural cases but a manual grep for `import com.juncevich.fate.<othermodule>.internal` is a useful supplement.
+- Watch specifically for violations of this repo's hexagonal convention: JPA annotations leaking into `domain/`, or imports of another module's subpackages — only its base package is public; `ModularityTest` checks the boundary.
 
 ## Frontend (React + TypeScript + Vite)
 
@@ -39,6 +41,7 @@ npm run build      # tsc via Vite build — catches type errors lint may not
 ```bash
 cd bot   # or simulation
 go vet ./...
+go run honnef.co/go/tools/cmd/staticcheck@latest ./...
 gofmt -l .          # files needing formatting; should be empty
 go test ./...
 ```
@@ -48,7 +51,7 @@ go test ./...
 ## Cross-cutting checks worth calling out
 
 - **Secrets/config hygiene**: grep for hardcoded secrets or dev-default values (`GRPC_SHARED_SECRET`, `UNSUBSCRIBE_SECRET`, `KEYCLOAK_CLIENT_SECRET`) accidentally used outside `dev`/`test` profile guards.
-- **Test coverage gaps**: for backend, confirm new services/controllers have corresponding MockK/standaloneSetup tests (see `backend-module-scaffold` skill for the expected pattern) rather than running a coverage tool that isn't configured in this repo.
+- **Test coverage gaps**: for backend, confirm new services/controllers have corresponding MockK/standaloneSetup tests (see `backend-module-scaffold` skill for the expected pattern) and inspect merged JaCoCo coverage at `build/reports/jacoco/test/html/index.html`; `check` enforces 95% lines / 85% branches.
 - **Dependency staleness**: not part of this skill — use the `update-dependencies` skill instead.
 
 ## Reporting
