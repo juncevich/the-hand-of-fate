@@ -3,13 +3,13 @@ name: hand-of-fate-infra
 services:
 
   postgres:
-    image: postgres:18.6-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: fate
       POSTGRES_USER: fate
       POSTGRES_PASSWORD: fate
-      # Retain the existing volume layout; PG18 refuses an unconverted PG17 cluster.
+      # Retain the existing volume layout; PG19 refuses an unconverted PG17/18 cluster.
       PGDATA: /var/lib/postgresql/data
     ports:
       - "5432:5432"
@@ -22,14 +22,14 @@ services:
       retries: 5
 
   mailpit:
-    image: axllent/mailpit:v1.33.0
+    image: axllent/mailpit:v1.34.0
     ports:
       - "1025:1025"   # SMTP
       - "8025:8025"   # Web UI
 
   # S3-compatible object storage (avatars). Dev-only credentials; console on :9001.
   rustfs:
-    image: rustfs/rustfs:1.0.4
+    image: rustfs/rustfs:1.0.7
     restart: unless-stopped
     environment:
       RUSTFS_VOLUMES: /data
@@ -49,7 +49,7 @@ services:
   # http://localhost:3000/auth/realms/fate. Admin console directly: http://localhost:8180/auth/admin
   # (admin / admin). The realm is (re)applied by `keycloak-config` on every `up`.
   keycloak-db-init:
-    image: postgres:18.6-alpine
+    image: postgres:19.0-alpine
     entrypoint: ["/bin/sh", "/scripts/create-database.sh"]
     environment:
       PGHOST: postgres
@@ -105,7 +105,7 @@ services:
         condition: service_completed_successfully
 
   keycloak-config:
-    image: adorsys/keycloak-config-cli:6.5.1-26
+    image: adorsys/keycloak-config-cli:6.6.0-26
     entrypoint: ["/bin/sh", "/scripts/apply-config.sh"]
     environment:
       KEYCLOAK_URL: http://keycloak:8080/auth
@@ -137,4 +137,5 @@ services:
 
 volumes:
   postgres_data:
+    name: ${POSTGRES_VOLUME:-hand-of-fate-infra-postgres19}
   rustfs_data:

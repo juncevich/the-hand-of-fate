@@ -2,6 +2,68 @@
 
 Third-party images pinned in `docker-compose*.yml` **and** `infra/k8s/` (plus Dockerfiles and CI where noted). `infra/k8s/check.sh` fails when compose and the manifests disagree, and validates the Collector, Loki, Tempo and nginx configs with the pinned versions.
 
+## 2026-11-28 — PostgreSQL 19 data migration
+
+### PostgreSQL `18.7 → 19.0`
+
+- Confirmed stable `postgres:19.0-alpine`; updated Compose, Kubernetes, Testcontainers, backend CI, schema tooling and fresh VPS setup. No remote/VPS deployment was performed.
+- Migrated both existing local Compose PostgreSQL 17.4 volumes to separate PostgreSQL 19 volumes, and Kubernetes PostgreSQL 18.6 to the new `data19-postgres-0` PVC. Original storage remains intact for rollback. Compose infra is connected to its migrated volume.
+- Preserved roles, databases, ownership, sequences and Flyway history. Every non-template database's user tables matched by row count and sorted content hash before/after restore; ANALYZE completed. Kubernetes includes both application and Keycloak data. Temporary bootstrap login was disabled after restoration.
+- Added offline migration scripts with refusal to overwrite existing destinations, fail-fast restore, restricted backup permissions, table fingerprints, and rollback instructions in `infra/POSTGRES_UPGRADE.md`. `.local-backups/` is excluded from Git.
+- Compatibility: PostgreSQL 19 requires dump/restore or pg_upgrade; standard_conforming_strings is always on. Docker migration uses PG19 dump clients. Kubernetes source was verified to use standard_conforming_strings=on before its PG18 dump. [Release 19 migration notes](https://www.postgresql.org/docs/19/release-19.html#RELEASE-19-MIGRATION).
+- `make k8s-check`, bash syntax checks and shellcheck for migration scripts passed.
+
+
+Verification: `./gradlew spotlessCheck detekt check bootJar` passed on PostgreSQL 19.0 with 295 unit and 113 integration tests; JaCoCo thresholds passed.
+
+End-to-end verification: production Docker images rebuilt and deployed with the e2e overlay against migrated PostgreSQL 19. `make k8s-e2e` passed all four simulation scenarios, gateway authentication, mail delivery, backend/Keycloak metrics and traces, and backend logs. Migration audit: Compose clusters retained 9 tables / 25 rows and 8 tables / 16 rows; Kubernetes retained 11 fate tables / 115 rows and 101 Keycloak tables / 1,862 rows before e2e created its own data.
+
+Final e2e result: all 13 Chromium tests passed (1.9m), shuffled seed `331506830`, after fixing the test reload race. All four functional scenarios and gateway/mail/monitoring checks passed against the migrated PostgreSQL 19 cluster.
+
+## 2026-11-28
+
+Dependency refresh; majors included per user request. Tags confirmed in Docker Hub, Keycloak checked in Quay. Compose, Kubernetes, Dockerfiles and Testcontainers references stay aligned. Existing volumes were not migrated.
+
+### PostgreSQL `18.6 → 18.7`
+
+- Published registry tags confirmed. Config compatibility is checked by `make k8s-check`; runtime image validation results are recorded below. Release-by-release upstream behavioral notes have not been fully reviewed.
+
+### nginx `1.31.8 → 1.31.10`
+
+- Published registry tags confirmed. Config compatibility is checked by `make k8s-check`; runtime image validation results are recorded below. Release-by-release upstream behavioral notes have not been fully reviewed.
+
+### Mailpit `1.33.0 → 1.34.0`
+
+- Published registry tags confirmed. Config compatibility is checked by `make k8s-check`; runtime image validation results are recorded below. Release-by-release upstream behavioral notes have not been fully reviewed.
+
+### RustFS `1.0.4 → 1.0.7`
+
+- Published registry tags confirmed. Config compatibility is checked by `make k8s-check`; runtime image validation results are recorded below. Release-by-release upstream behavioral notes have not been fully reviewed.
+
+### OTel Collector Contrib `0.164.0 → 0.166.0`
+
+- Published registry tags confirmed. Config compatibility is checked by `make k8s-check`; runtime image validation results are recorded below. Release-by-release upstream behavioral notes have not been fully reviewed.
+
+### Loki `3.7.9 → 3.7.11`
+
+- Published registry tags confirmed. Config compatibility is checked by `make k8s-check`; runtime image validation results are recorded below. Release-by-release upstream behavioral notes have not been fully reviewed.
+
+### Mimir `3.2.4 → 3.2.6`
+
+- Published registry tags confirmed. Config compatibility is checked by `make k8s-check`; runtime image validation results are recorded below. Release-by-release upstream behavioral notes have not been fully reviewed.
+
+### Grafana `13.3.0 → 13.3.2`
+
+- Published registry tags confirmed. Config compatibility is checked by `make k8s-check`; runtime image validation results are recorded below. Release-by-release upstream behavioral notes have not been fully reviewed.
+
+### keycloak-config-cli `6.5.1-26 → 6.6.0-26`
+
+- Published registry tags confirmed. Config compatibility is checked by `make k8s-check`; runtime image validation results are recorded below. Release-by-release upstream behavioral notes have not been fully reviewed.
+
+Unchanged: Tempo 3.1.1 and Keycloak 26.8.2 remain current stable upstream releases. Loki 4 RC, nightly and preview images are excluded. PostgreSQL 19.0 is available but deferred: existing PostgreSQL 18 volumes require a separate dump/restore or pg_upgrade migration, and a tag replacement cannot migrate the data. This pass updates PostgreSQL to 18.7. Intermediate published tags included by these jumps: nginx 1.31.9, Mailpit 1.33.1, RustFS 1.0.5/1.0.6, Collector 0.165.0, Loki 3.7.10, Mimir 3.2.5, Grafana 13.3.1.
+
+Verification update: `make k8s-check` passed after starting OrbStack: all overlays, 176 Kubernetes resources, Collector (compose and merged k8s config), Loki, Tempo, all nginx configs, image alignment and shellcheck.
+
 ## 2026-11-09 — production backend Docker build verified
 
 - Passed the complete multi-stage build, with no Dockerfile changes or prebuilt-JAR shortcut: `docker buildx build --load -t fate-backend:production-check -f backend/Dockerfile .`. Gradle 9.9.0 and dependency resolution completed inside the build image; protobuf generation, Kotlin/Java compilation and bootJar passed (9 tasks executed).

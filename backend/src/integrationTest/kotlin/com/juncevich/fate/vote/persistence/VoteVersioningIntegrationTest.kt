@@ -47,7 +47,7 @@ class VoteVersioningIntegrationTest
         companion object {
             @Container
             @JvmField
-            val postgres: PostgreSQLContainer = PostgreSQLContainer("postgres:18.6-alpine")
+            val postgres: PostgreSQLContainer = PostgreSQLContainer("postgres:19.0-alpine")
 
             @DynamicPropertySource
             @JvmStatic

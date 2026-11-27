@@ -1,5 +1,92 @@
 # Dependency Updates
 
+## 2026-11-28
+
+Stable dependency refresh; per user request, majors included. Versions checked against the upstream registry on 2026-11-27/28.
+
+### @tanstack/react-query `5.106.1 → 5.108.4`
+
+- npm `dist-tags.latest`: `5.108.4`. Included releases: `5.107.0`, `5.107.1`, `5.107.2`, `5.108.0`, `5.108.1`, `5.108.2`, `5.108.3`, `5.108.4`.
+- Upstream release history: https://tanstack.com/query. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### @tanstack/react-query-devtools `5.106.1 → 5.108.4`
+
+- npm `dist-tags.latest`: `5.108.4`. Included releases: `5.107.0`, `5.107.1`, `5.107.2`, `5.108.0`, `5.108.1`, `5.108.2`, `5.108.3`, `5.108.4`.
+- Upstream release history: https://tanstack.com/query. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### axios `1.21.0 → 1.21.1`
+
+- npm `dist-tags.latest`: `1.21.1`. Included releases: `1.21.1`.
+- Upstream release history: https://axios-http.com. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### lucide-react `1.70.0 → 1.82.0`
+
+- npm `dist-tags.latest`: `1.82.0`. Included releases: `1.71.0`, `1.72.0`, `1.73.0`, `1.74.0`, `1.75.0`, `1.76.0`, `1.77.0`, `1.78.0`, `1.79.0`, `1.80.0`, `1.81.0`, `1.82.0`.
+- Upstream release history: https://lucide.dev. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### react-router `8.5.1 → 8.5.3`
+
+- npm `dist-tags.latest`: `8.5.3`. Included releases: `8.5.2`, `8.5.3`.
+- Upstream release history: https://www.npmjs.com/package/react-router. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### tailwind-merge `3.7.0 → 3.7.1`
+
+- npm `dist-tags.latest`: `3.7.1`. Included releases: `3.7.1`.
+- Upstream release history: https://github.com/dcastil/tailwind-merge. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### @testing-library/jest-dom `7.0.1 → 8.0.0`
+
+- npm `dist-tags.latest`: `8.0.0`. Included releases: `8.0.0`.
+- Upstream release history: https://github.com/testing-library/jest-dom#readme. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+- Major 8 works with the existing Vitest setup and all 173 assertions/tests; no matcher or setup adaptation was necessary.
+
+### @testing-library/user-event `14.6.8 → 14.6.13`
+
+- npm `dist-tags.latest`: `14.6.13`. Included releases: `14.6.9`, `14.6.10`, `14.6.11`, `14.6.12`, `14.6.13`.
+- Upstream release history: https://github.com/testing-library/user-event#readme. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### @types/node `26.6.6 → 26.6.11`
+
+- npm `dist-tags.latest`: `26.6.11`. Included releases: `26.6.7`, `26.6.8`, `26.6.9`, `26.6.10`, `26.6.11`.
+- Upstream release history: https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### @types/react `19.3.0 → 19.3.3`
+
+- npm `dist-tags.latest`: `19.3.3`. Included releases: `19.3.1`, `19.3.2`, `19.3.3`.
+- Upstream release history: https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### @vitejs/plugin-react `6.2.1 → 6.3.0`
+
+- npm `dist-tags.latest`: `6.3.0`. Included releases: `6.3.0`.
+- Upstream release history: https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#readme. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### eslint `10.14.0 → 10.16.0`
+
+- npm `dist-tags.latest`: `10.16.0`. Included releases: `10.15.0`, `10.16.0`.
+- Upstream release history: https://eslint.org. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### jsdom `31.0.0 → 31.0.1`
+
+- npm `dist-tags.latest`: `31.0.1`. Included releases: `31.0.1`.
+- Upstream release history: https://github.com/jsdom/jsdom#readme. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### typescript-eslint `8.72.1 → 8.74.0`
+
+- npm `dist-tags.latest`: `8.74.0`. Included releases: `8.72.2`, `8.73.0`, `8.74.0`.
+- Upstream release history: https://typescript-eslint.io/packages/typescript-eslint. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### vite `8.3.6 → 8.4.0`
+
+- npm `dist-tags.latest`: `8.4.0`. Included releases: `8.3.7`, `8.3.8`, `8.4.0`.
+- Upstream release history: https://vite.dev. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### vitest `5.1.0 → 5.1.2`
+
+- npm `dist-tags.latest`: `5.1.2`. Included releases: `5.1.1`, `5.1.2`.
+- Upstream release history: https://vitest.dev. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+Validation: `npm install`, lint, 29 test files / 173 tests, SPA build, Keycloak theme build and `check:api` passed. Existing jsdom navigation and Keycloak translation warnings remain. Other direct dependencies remain unchanged; npm reported zero vulnerabilities.
+
 ## 2026-11-06 — stage 2: jsdom major migration
 
 ### jsdom `30.1.3 → 31.0.0`

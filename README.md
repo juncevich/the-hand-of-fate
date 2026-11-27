@@ -43,7 +43,7 @@ A voting and random selection application with fair rotation support. Users crea
 ## Monorepo Structure
 
 ```
-backend/    Kotlin 2.4.21 + Spring Boot 4.1.2 — REST API + gRPC server
+backend/    Kotlin 2.4.21 + Spring Boot 4.2.0 — REST API + gRPC server
 frontend/   React 19 + TypeScript 7 + Vite 8 + Tailwind CSS 4
 bot/        Go 1.27.3 — Telegram bot, gRPC client
 proto/      Shared protobuf definitions (fate/v1/fate.proto)
@@ -59,7 +59,7 @@ infra/
 
 | Component    | Language / Runtime | Key Libraries                              |
 |--------------|--------------------|--------------------------------------------|
-| `backend/`   | Kotlin 2.4.21      | Spring Boot 4.1.2, gRPC 1.85.1, Keycloak 26.8.2|
+| `backend/`   | Kotlin 2.4.21      | Spring Boot 4.2.0, gRPC 1.86.0, Keycloak 26.8.2|
 | `frontend/`  | TypeScript 7.0.2   | React 19.3, Vite 8, TanStack Query 5       |
 | `bot/`       | Go 1.27.3          | grpc 1.85.0, zap 1.28, viper 1.21            |
 | DB           | PostgreSQL         | Flyway migrations (V1–V26)                 |
@@ -72,7 +72,7 @@ cp .env.example .env   # set BOT_TOKEN
 docker compose up -d
 ```
 
-Existing PostgreSQL 17 volumes need [migration to PostgreSQL 18](infra/POSTGRES_UPGRADE.md)
+Existing PostgreSQL 17/18 volumes need [migration to PostgreSQL 19](infra/POSTGRES_UPGRADE.md)
 before starting the updated stack.
 
 | Service   | URL                                   |

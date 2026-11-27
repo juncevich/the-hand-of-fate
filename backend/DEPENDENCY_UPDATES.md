@@ -1,5 +1,84 @@
 # Dependency Updates
 
+## 2026-11-28 — PostgreSQL 19 and Spring Boot 4.2 migration
+
+### PostgreSQL Testcontainers `18.7 → 19.0`
+
+- All integration-test databases now use PostgreSQL 19.0, matching Compose, Kubernetes and CI. Fresh startup applies the complete existing Flyway history; Hibernate still validates the schema.
+- This is a PostgreSQL cluster migration (dump/restore), not a new application schema version. Applied Flyway migrations remain unchanged.
+
+### Spring Boot 4.2.0 configuration migration
+
+- Checked Context7 and the exact 4.2.0 metadata/sources. Context7 does not index 4.2.0 specifically, so its current-branch answer was cross-checked against the installed release and [official release notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.2-Release-Notes).
+- Replaced deprecated `server.forward-headers-strategy: native` with `server.request.header.forwarded.strategy: web-server`. The new enum maps the former NATIVE behavior to WEB_SERVER, retaining Tomcat's trusted-proxy handling. Simply retaining `native` under the new key fails binding; this was caught by integration tests and corrected.
+- Existing HTTP service clients / RestClient usage already follows the supported stack. The custom JWKS decoder retains RestOperations: exact Spring Security 7.2.0 NimbusJwtDecoder exposes only `restOperations`, without a RestClient builder method. Its bounded five-second connect/read timeouts and JWT validation remain intact.
+- No application tables are needed for Boot's optional features (cache modes, JMS, Kafka, Batch, etc.), which this application does not use. No speculative Flyway migration was added. The already-fixed springdoc defaulted-field annotations preserve the REST contract.
+- Source: [Boot 4.2.0 release](https://github.com/spring-projects/spring-boot/releases/tag/v4.2.0), [upgrading guide](https://docs.spring.io/spring-boot/upgrading.html).
+
+
+Verification: `./gradlew spotlessCheck detekt check bootJar` passed on PostgreSQL 19.0 with 295 unit and 113 integration tests; JaCoCo thresholds passed.
+
+Final e2e result: all 13 Chromium tests passed (1.9m), shuffled seed `331506830`, after fixing the test reload race. All four functional scenarios and gateway/mail/monitoring checks passed against the migrated PostgreSQL 19 cluster.
+
+## 2026-11-28
+
+Stable dependency refresh; per user request, majors included. Versions checked against the upstream registry on 2026-11-27/28.
+
+### Spring Boot `4.1.2 → 4.2.0`
+
+- Maven Central metadata `<release>` confirms the target. Included releases: `4.1.3`, `4.2.0`.
+- Release-by-release behavioral notes have not been fully reviewed; build and test results below establish the local verification boundary.
+
+### Spotless `8.11.0 → 8.12.0`
+
+- Maven Central metadata `<release>` confirms the target. Included releases: `8.12.0`.
+- Release-by-release behavioral notes have not been fully reviewed; build and test results below establish the local verification boundary.
+
+### gRPC Java family `1.85.1 → 1.86.0`
+
+- Maven Central metadata `<release>` confirms the target. Included releases: `1.86.0`.
+- Release-by-release behavioral notes have not been fully reviewed; build and test results below establish the local verification boundary.
+
+### Spring Modulith `2.1.2 → 2.2.0`
+
+- Maven Central metadata `<release>` confirms the target. Included releases: `2.1.3`, `2.2.0`.
+- Release-by-release behavioral notes have not been fully reviewed; build and test results below establish the local verification boundary.
+
+### AWS SDK BOM `2.57.10 → 2.59.10`
+
+- Maven Central metadata `<release>` confirms the target. Included releases: `2.57.11`, `2.57.12`, `2.57.13`, `2.58.0`, `2.59.0`, `2.59.1`, `2.59.2`, `2.59.3`, `2.59.4`, `2.59.5`, `2.59.6`, `2.59.7`, `2.59.8`, `2.59.9`, `2.59.10`.
+- Release-by-release behavioral notes have not been fully reviewed; build and test results below establish the local verification boundary.
+
+### Jackson 2 BOM `2.22.4 → 2.23.0`
+
+- Maven Central metadata `<release>` confirms the target. Included releases: `2.23.0`.
+- Release-by-release behavioral notes have not been fully reviewed; build and test results below establish the local verification boundary.
+
+### PostgreSQL JDBC `42.7.14 → 42.7.15`
+
+- Maven Central metadata `<release>` confirms the target. Included releases: `42.7.15`.
+- Release-by-release behavioral notes have not been fully reviewed; build and test results below establish the local verification boundary.
+
+### springdoc `3.2.0 → 3.2.1`
+
+- Maven Central metadata `<release>` confirms the target. Included releases: `3.2.1`.
+- Release-by-release behavioral notes have not been fully reviewed; build and test results below establish the local verification boundary.
+
+### MockK `1.14.11 → 1.14.12`
+
+- Maven Central metadata `<release>` confirms the target. Included releases: `1.14.12`.
+- Release-by-release behavioral notes have not been fully reviewed; build and test results below establish the local verification boundary.
+
+### Gradle `9.9.0 → 9.9.3`
+
+- Confirmed via services.gradle.org/versions/current; wrapper regenerated. Includes 9.9.1, 9.9.2 and 9.9.3.
+
+Validation: see final verification note below. Full `check` initially failed because Docker was unavailable. Kotlin 2.4.21, protobuf 4.36.2, dependency management 1.1.7, protobuf plugin 0.10.1, Testcontainers 2.0.5, ASM 9.11.1, JaCoCo 0.8.16 and ktlint 1.8.0 remain latest stable. Kotlin 2.5 RC and protobuf 4.37 RC are excluded; existing detekt alpha.6 and its compiler pin remain unchanged. gRPC runtime and generator move together.
+
+Compatibility fix: springdoc 3.2.1 / Boot 4.2 inferred defaulted Kotlin `mode` and `participantEmails` as required. Explicit `@field:Schema(requiredMode = NOT_REQUIRED)` keeps them optional. `make openapi` regenerates both clients; OpenAPI and frontend schema match the prior contract exactly. No request behavior was changed.
+
+Final verification: `./gradlew spotlessCheck detekt check bootJar` passed on Gradle 9.9.3 with Docker running: 295 unit tests and 113 integration tests, zero failures; JaCoCo thresholds passed. `make openapi` passed; committed OpenAPI and frontend schema remain unchanged. Docker was initially stopped and was started via `orb start`; early failures were superseded by this successful run. Gradle deprecation warnings remain.
+
 ## 2026-11-09 — production backend Docker build verified
 
 - Passed the complete multi-stage build, with no Dockerfile changes or prebuilt-JAR shortcut: `docker buildx build --load -t fate-backend:production-check -f backend/Dockerfile .`. Gradle 9.9.0 and dependency resolution completed inside the build image; protobuf generation, Kotlin/Java compilation and bootJar passed (9 tasks executed).

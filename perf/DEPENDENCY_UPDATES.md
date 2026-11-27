@@ -1,5 +1,26 @@
 # Dependency Updates
 
+## 2026-11-28
+
+Stable dependency refresh; per user request, majors included. Versions checked against the upstream registry on 2026-11-27/28.
+
+### Spotless `8.11.0 → 8.12.0`
+
+- Maven Central metadata `<release>` confirms the target. Included releases: `8.12.0`.
+- Release-by-release behavioral notes have not been fully reviewed; build and test results below establish the local verification boundary.
+
+### Gatling `3.16.0 → 3.16.1`
+
+- Maven Central release 3.16.1; plugin and simulation dependency aligned.
+
+### Gradle `9.9.0 → 9.9.3`
+
+- Wrapper regenerated; includes 9.9.1, 9.9.2 and 9.9.3.
+
+Validation: spotlessCheck, detekt and compileGatlingKotlin passed with Gradle 9.9.0; wrapper 9.9.3 verification is recorded below. Kotlin, detekt and ktlint remain unchanged as above. No live load test was run.
+
+Verification update: `./gradlew spotlessCheck detekt compileGatlingKotlin` passed on Gradle 9.9.3. No live load execution.
+
 ## 2026-11-09 — Java 27 target compatibility recheck
 
 - Rechecked Maven Central's complete version metadata, excluding Beta/RC builds: Kotlin remains at stable 2.4.21 (2.5.0-Beta2 is a prerelease), and Spring Boot remains at stable 4.1.2 (4.2.0-RC2 is a prerelease). Sources: [Kotlin metadata](https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml), [Spring Boot metadata](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-gradle-plugin/maven-metadata.xml).

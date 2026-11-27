@@ -30,12 +30,12 @@ Kotlin + Spring Boot REST API and gRPC server for The Hand of Fate.
 | Component          | Version  |
 |--------------------|----------|
 | Kotlin             | 2.4.21   |
-| Spring Boot        | 4.1.2    |
+| Spring Boot        | 4.2.0    |
 | Java (toolchain)   | 26       |
-| gRPC               | 1.85.1   |
+| gRPC               | 1.86.0   |
 | Protobuf           | 4.36.2   |
 | Access tokens      | Keycloak's RS256 JWTs, verified by the Spring Security OAuth2 resource server (Nimbus, JWKS) |
-| PostgreSQL driver  | 42.7.14  |
+| PostgreSQL driver  | 42.7.15  |
 | Flyway             | (managed by Spring Boot) |
 
 ## Project Structure

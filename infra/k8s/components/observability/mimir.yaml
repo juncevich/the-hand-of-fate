@@ -30,7 +30,7 @@ spec:
     spec:
       containers:
         - name: mimir
-          image: grafana/mimir:3.2.4
+          image: grafana/mimir:3.2.6
           args: ["--config.file=/etc/mimir/mimir.yaml"]
           ports:
             - name: http

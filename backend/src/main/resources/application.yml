@@ -96,7 +96,10 @@ server:
   # loopback and private ranges (nginx on the same host, docker/k8s networks); a client hitting
   # the backend directly cannot spoof its address. Override with
   # server.tomcat.remoteip.internal-proxies (a regex) if the proxy sits on a public address.
-  forward-headers-strategy: native
+  request:
+    header:
+      forwarded:
+        strategy: web-server
 
 grpc:
   shared-secret: ${GRPC_SHARED_SECRET:changeme-dev-grpc-shared-secret}

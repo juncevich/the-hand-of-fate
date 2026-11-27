@@ -1,5 +1,45 @@
 # Dependency Updates
 
+## 2026-11-28
+
+Stable dependency refresh; per user request, majors included. Versions checked against the upstream registry on 2026-11-27/28.
+
+### github.com/getkin/kin-openapi `v0.152.0 → v0.153.0`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/github.com/getkin/kin-openapi?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### github.com/go-openapi/jsonpointer `v1.0.2 → v1.0.3`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/github.com/go-openapi/jsonpointer?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### github.com/oapi-codegen/oapi-codegen/v2 `v2.8.2 → v2.9.0`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/github.com/oapi-codegen/oapi-codegen/v2?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### golang.org/x/mod `v0.42.0 → v0.43.0`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/golang.org/x/mod?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### golang.org/x/sync `v0.24.0 → v0.25.0`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/golang.org/x/sync?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### golang.org/x/text `v0.43.0 → v0.44.0`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/golang.org/x/text?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### golang.org/x/tools `v0.52.0 → v0.53.0`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/golang.org/x/tools?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### OpenAPI overlay dependencies `legacy YAML v3 loader → oapi-codegen 2.9 loader`
+
+- `go mod tidy` removes obsolete dprotaso/go-yit and speakeasy overlay pins; new graph uses theory/jsonpath and go.yaml.in/yaml/v4. `go generate ./...` succeeds and updates the generated header and emits explicit nulls for nullable description/drawTarget/options instead of omitting those keys.
+
+Validation: `go test ./...`, `go build ./...` and `go vet ./...` passed. Other explicitly retained modules are unchanged; generated code is regenerated rather than hand-edited.
+
+Verification update: `go vet ./...` and `go run honnef.co/go/tools/cmd/staticcheck@latest ./...` both passed.
+
 ## 2026-11-06 — stage 4: Go audit and YAML compatibility verification
 
 Checked `go list -m -u -json all`, the Go proxy version lists and official release notes. Per user request, majors included. No dependency bump was retained in simulation: direct dependencies and oapi-codegen are current, and the newer explicitly pinned YAML-chain modules still cannot compile with the current generator.

@@ -1,5 +1,41 @@
 # Dependency Updates
 
+## 2026-11-28
+
+Stable dependency refresh; per user request, majors included. Versions checked against the upstream registry on 2026-11-27/28.
+
+### google.golang.org/genproto/googleapis/rpc `v0.0.0-20261104224025-d1e00e9f33ab → v0.0.0-20261123191846-1e707ab9fbc2`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### github.com/grpc-ecosystem/grpc-gateway/v2 `v2.33.0 → v2.34.0`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/github.com/grpc-ecosystem/grpc-gateway/v2?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### go.opentelemetry.io/auto/sdk `v1.2.1 → v1.2.2`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/go.opentelemetry.io/auto/sdk?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### golang.org/x/net `v0.62.0 → v0.63.0`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/golang.org/x/net?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### golang.org/x/sys `v0.49.0 → v0.50.0`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/golang.org/x/sys?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### golang.org/x/text `v0.43.0 → v0.44.0`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/golang.org/x/text?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+### google.golang.org/genproto/googleapis/api `v0.0.0-20261104224025-d1e00e9f33ab → v0.0.0-20261123191846-1e707ab9fbc2`
+
+- Resolved via the Go module proxy; `go mod tidy` refreshed the graph. Module release history: https://pkg.go.dev/google.golang.org/genproto/googleapis/api?tab=versions. Intermediate behavioral release notes have not been fully reviewed.
+
+Validation: `go test ./...`, `go build ./...` and `go vet ./...` was run separately; see verification below. Other explicitly retained modules are unchanged; generated code is regenerated rather than hand-edited.
+
+Verification update: `go vet ./...` and `go run honnef.co/go/tools/cmd/staticcheck@latest ./...` both passed.
+
 ## 2026-11-06 — stage 4: Go dependency updates
 
 Checked `go list -m -u -json all` against the Go proxy and upstream release endpoints. Per user request, majors included; no new stable major of the direct application dependencies was identified. Scope: explicitly required modules and their necessary dependency changes, not forced upgrades of modules used only by upstream packages/tests.

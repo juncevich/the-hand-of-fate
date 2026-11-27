@@ -11,6 +11,7 @@ import com.juncevich.fate.vote.VoteMode
 import com.juncevich.fate.vote.VoteStatus
 import com.juncevich.fate.vote.VoteSummaryView
 import com.juncevich.fate.vote.Winner
+import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
@@ -22,7 +23,9 @@ import java.util.UUID
 data class CreateVoteWebRequest(
     @field:NotBlank @field:Size(max = 255) val title: String,
     @field:Size(max = VoteLimits.MAX_DESCRIPTION_LENGTH) val description: String? = null,
+    @field:Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED)
     val mode: VoteMode = VoteMode.SIMPLE,
+    @field:Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED)
     @field:Size(max = VoteLimits.MAX_PARTICIPANTS) val participantEmails: List<@Email String> = emptyList(),
     @field:Size(max = VoteLimits.MAX_OPTIONS) val options: List<String>? = null,
     val drawTarget: DrawTarget? = null,

@@ -4,10 +4,10 @@ plugins {
     kotlin("jvm")                              version "2.4.21"
     kotlin("plugin.spring")                    version "2.4.21"
     kotlin("plugin.jpa")                       version "2.4.21"
-    id("org.springframework.boot")             version "4.1.2"
+    id("org.springframework.boot")             version "4.2.0"
     id("io.spring.dependency-management")      version "1.1.7"
     id("com.google.protobuf")                  version "0.10.1"
-    id("com.diffplug.spotless")                version "8.11.0"
+    id("com.diffplug.spotless")                version "8.12.0"
     id("dev.detekt")                           version "2.0.0-alpha.6"
     jacoco
 }
@@ -37,10 +37,10 @@ repositories {
     mavenCentral()
 }
 
-val grpcVersion          = "1.85.1"
+val grpcVersion          = "1.86.0"
 val protobufVersion      = "4.36.2"
-val modulithVersion      = "2.1.2"
-val awsSdkVersion        = "2.57.10"
+val modulithVersion      = "2.2.0"
+val awsSdkVersion        = "2.59.10"
 
 // The Spring Boot BOM pins older gRPC / protobuf releases; override its version
 // properties so the runtime matches the protoc / protoc-gen-grpc-java used for codegen.
@@ -49,7 +49,7 @@ extra["protobuf-java.version"] = protobufVersion
 
 // Jackson 2 is used by springdoc (swagger-core); the application uses Jackson 3.
 // Keep the Jackson 2 family aligned until Spring Boot's BOM reaches this version.
-extra["jackson-2-bom.version"] = "2.22.4"
+extra["jackson-2-bom.version"] = "2.23.0"
 
 dependencies {
     // ── Spring Modulith ───────────────────────────────────────────────────────
@@ -87,7 +87,7 @@ dependencies {
     implementation("com.google.protobuf:protobuf-kotlin:$protobufVersion")
 
     // ── Database ─────────────────────────────────────────────────────────────
-    runtimeOnly("org.postgresql:postgresql:42.7.14")
+    runtimeOnly("org.postgresql:postgresql:42.7.15")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
 
     // ── Object storage (S3 API) ─────────────────────────────────────────────
@@ -105,14 +105,14 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
 
     // ── OpenAPI ───────────────────────────────────────────────────────────────
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 
     // ── Test ──────────────────────────────────────────────────────────────────
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.security:spring-security-test")
     testImplementation("org.testcontainers:testcontainers-postgresql:2.0.5")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.5")
-    testImplementation("io.mockk:mockk:1.14.11")
+    testImplementation("io.mockk:mockk:1.14.12")
 
     // ── Transitive versions ───────────────────────────────────────────────────
     constraints {

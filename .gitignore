@@ -76,3 +76,6 @@ infra/k8s/overlays/local/.oauth.env
 e2e/node_modules/
 e2e/test-results/
 e2e/playwright-report/
+
+# Local database migration dumps (contain credentials and user data)
+.local-backups/

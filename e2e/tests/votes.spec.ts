@@ -88,7 +88,11 @@ test('an options vote is created, reordered and drawn, with translated errors on
     await expectToast(page, 'Вариант добавлен')
   }
   await expect(page.getByText('Варианты (3)')).toBeVisible()
+  // Wait for persistence before reloading; the button may already be enabled before the mutation starts.
+  const reordered = page.waitForResponse((response) =>
+    response.request().method() === 'PUT' && response.url().endsWith('/options/order'))
   await page.getByRole('button', { name: 'Переместить «Бургер» раньше' }).click()
+  expect((await reordered).status()).toBe(204)
   await expect(page.getByRole('button', { name: 'Переместить «Бургер» раньше' })).toBeEnabled()
   await page.reload()
   await expect(page.getByRole('button', { name: 'Переместить «Суши» позже' })).toBeDisabled()

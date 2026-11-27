@@ -4,13 +4,13 @@ services:
 
   # ── Database ───────────────────────────────────────────────────────────────
   postgres:
-    image: postgres:18.6-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: fate
       POSTGRES_USER: fate
       POSTGRES_PASSWORD: fate
-      # Retain the existing volume layout; PG18 refuses an unconverted PG17 cluster.
+      # Retain the existing volume layout; PG19 refuses an unconverted PG17/18 cluster.
       PGDATA: /var/lib/postgresql/data
     ports:
       - "5432:5432"
@@ -91,7 +91,7 @@ services:
 
   # ── Nginx reverse proxy ────────────────────────────────────────────────────
   nginx:
-    image: nginx:1.31.8-alpine
+    image: nginx:1.31.10-alpine
     restart: unless-stopped
     ports:
       - "80:80"
@@ -107,7 +107,7 @@ services:
   # Behind the gateway on /auth: issuer http://localhost/auth/realms/fate, admin console
   # http://localhost/auth/admin (admin / admin). The realm is (re)applied by `keycloak-config`.
   keycloak-db-init:
-    image: postgres:18.6-alpine
+    image: postgres:19.0-alpine
     entrypoint: ["/bin/sh", "/scripts/create-database.sh"]
     environment:
       PGHOST: postgres
@@ -164,7 +164,7 @@ services:
         condition: service_completed_successfully
 
   keycloak-config:
-    image: adorsys/keycloak-config-cli:6.5.1-26
+    image: adorsys/keycloak-config-cli:6.6.0-26
     entrypoint: ["/bin/sh", "/scripts/apply-config.sh"]
     environment:
       KEYCLOAK_URL: http://keycloak:8080/auth
@@ -196,14 +196,14 @@ services:
 
   # ── Mail (local dev only) ──────────────────────────────────────────────────
   mailpit:
-    image: axllent/mailpit:v1.33.0
+    image: axllent/mailpit:v1.34.0
     ports:
       - "1025:1025"   # SMTP
       - "8025:8025"   # Web UI
 
   # S3-compatible object storage (avatars). Dev-only credentials; console on :9001.
   rustfs:
-    image: rustfs/rustfs:1.0.4
+    image: rustfs/rustfs:1.0.7
     restart: unless-stopped
     environment:
       RUSTFS_VOLUMES: /data
@@ -220,7 +220,7 @@ services:
 
   # ── Observability ─────────────────────────────────────────────────────────
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.164.0
+    image: otel/opentelemetry-collector-contrib:0.166.0
     restart: unless-stopped
     command: ["--config=/etc/otel/config.yaml"]
     volumes:
@@ -234,7 +234,7 @@ services:
       - tempo
 
   loki:
-    image: grafana/loki:3.7.9
+    image: grafana/loki:3.7.11
     restart: unless-stopped
     command: -config.file=/etc/loki/config.yaml
     volumes:
@@ -244,7 +244,7 @@ services:
       - "3100:3100"
 
   mimir:
-    image: grafana/mimir:3.2.4
+    image: grafana/mimir:3.2.6
     restart: unless-stopped
     command: ["--config.file=/etc/mimir/config.yaml"]
     volumes:
@@ -264,7 +264,7 @@ services:
       - "3200:3200"   # HTTP API (Grafana datasource)
 
   grafana:
-    image: grafana/grafana:13.3.0
+    image: grafana/grafana:13.3.2
     restart: unless-stopped
     ports:
       - "3001:3000"
@@ -282,6 +282,7 @@ services:
 
 volumes:
   postgres_data:
+    name: ${POSTGRES_VOLUME:-hand-of-fate-postgres19}
   rustfs_data:
   loki_data:
   mimir_data:

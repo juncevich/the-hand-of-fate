@@ -1,5 +1,30 @@
 # Dependency Updates
 
+## 2026-11-28 — PostgreSQL 19 / Boot 4.2 end-to-end validation
+
+- Ran Chromium against the rebuilt production images in the e2e minikube overlay, with restored PostgreSQL 19 data and the migrated Boot 4.2 forwarded-header setting.
+- Initial shuffled run (seed `331506830`) passed 12/13 tests. The options-reorder test reloaded before the PUT was sent: its enabled-button expectation was true before the mutation started. The network trace contained no PUT. Added an explicit response wait registered before the click, asserting 204 before reload; the persisted-order assertion remains unchanged.
+- `npm run typecheck` passed. The complete suite was rerun with the same seed; see final verification below.
+
+
+Final e2e result: all 13 Chromium tests passed (1.9m), shuffled seed `331506830`, after fixing the test reload race. All four functional scenarios and gateway/mail/monitoring checks passed against the migrated PostgreSQL 19 cluster.
+
+## 2026-11-28
+
+Stable dependency refresh; per user request, majors included. Versions checked against the upstream registry on 2026-11-27/28.
+
+### @playwright/test `1.65.0 → 1.65.1`
+
+- npm `dist-tags.latest`: `1.65.1`. Included releases: `1.65.1`.
+- Upstream release history: https://playwright.dev. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+### @types/node `26.6.6 → 26.6.11`
+
+- npm `dist-tags.latest`: `26.6.11`. Included releases: `26.6.7`, `26.6.8`, `26.6.9`, `26.6.10`, `26.6.11`.
+- Upstream release history: https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node. Release-by-release behavioral notes have not been fully reviewed; compatibility is covered by the checks below.
+
+Validation: `npm install` and `npm run typecheck` passed; browser execution requires a running e2e stack. Other direct dependencies remain unchanged; npm reported zero vulnerabilities.
+
 ## 2026-11-09 — recovered-stack validation
 
 - Docker 29.8.2 and minikube recovered; all application/infrastructure pods are ready and the realm-config Job completed. Gateway responds with HTTP 200. Confirmed Keycloak 26.8.2 and Grafana 13.3.0.

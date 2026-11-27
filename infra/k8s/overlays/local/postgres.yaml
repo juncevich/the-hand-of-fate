@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:18.6-alpine
+          image: postgres:19.0-alpine
           ports:
             - name: postgres
               containerPort: 5432
@@ -42,11 +42,11 @@ spec:
               command: ["pg_isready", "-U", "fate", "-d", "fate"]
             periodSeconds: 5
           volumeMounts:
-            - name: data
+            - name: data19
               mountPath: /var/lib/postgresql/data
   volumeClaimTemplates:
     - metadata:
-        name: data
+        name: data19
       spec:
         accessModes: [ReadWriteOnce]
         resources:

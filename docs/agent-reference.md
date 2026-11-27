@@ -9,10 +9,10 @@ Detailed architecture, environment and delivery reference. Start with [AGENTS.md
 ## Monorepo Structure
 
 ```
-backend/     Kotlin 2.4.21 + Spring Boot 4.1.2 on Java 26, PostgreSQL, gRPC server
+backend/     Kotlin 2.4.21 + Spring Boot 4.2.0 on Java 26, PostgreSQL, gRPC server
 frontend/    React 19 + TypeScript 7 + Vite 8 + Tailwind CSS 4 + shadcn/ui
 bot/         Go 1.27.3 Telegram bot, gRPC client to backend
-perf/        Gatling 3.16.0 + Kotlin load/smoke tests
+perf/        Gatling 3.16.1 + Kotlin load/smoke tests
 simulation/  Go 1.27.3 user-behaviour simulator (functional end-to-end flows)
 e2e/         Playwright browser tests against a running stack (minikube gateway by default)
 proto/       Shared protobuf definitions (proto/fate/v1/fate.proto)
@@ -88,7 +88,7 @@ make k8s-dev-down                    # `tilt down` — removes the workloads, ke
 
 **Default demo user** (Keycloak realm `fate`, `infra/keycloak/realm-dev/` — dev/e2e only): `admin@admin.com` / `admin123` (the realm's password policy needs 8+ characters). Its `users` row is created on the first request. Migration V7 once seeded it for the app's own login; its Flyway placeholder `seedDemoUser` stays `false` everywhere (Flyway fails on an unresolved placeholder, and an applied migration can't change).
 
-Existing PostgreSQL 17 volumes require [migration to PostgreSQL 18](../infra/POSTGRES_UPGRADE.md) before running the updated stack. Compose explicitly preserves its previous PGDATA path so an old cluster cannot be silently replaced by a new empty database.
+Existing PostgreSQL 17/18 volumes require [migration to PostgreSQL 19](../infra/POSTGRES_UPGRADE.md) before running the updated stack. Compose explicitly preserves its previous PGDATA path so an old cluster cannot be silently replaced by a new empty database.
 
 ### Backend (Kotlin + Gradle)
 ```bash
@@ -107,7 +107,7 @@ cd backend
 ```
 - `backend/detekt.yml` serves two engines: Gradle runs detekt 2.x (`allowed*` limits), the IntelliJ detekt plugin still bundles detekt 1.23 (`threshold*` keys = the 2.x limit + 1). The 1.x keys are listed in `config.excludes`, so detekt 2's config validation skips them — change both when changing a limit. In the plugin: config `backend/detekt.yml`, formatting rules off (spotless owns formatting). The baselines stay empty: the plugin can't match detekt 2's baseline ids, so a deliberate exception is a `@Suppress("<Rule>")` with a reason at the declaration, which both engines honour
 - `backend/.editorconfig` turns on ktlint's `no-unused-imports` (off by default since ktlint 1.x) and stops IntelliJ from collapsing imports into `*`; write a wildcard by hand only where it helps. Keys read only through `@Value`/`@Scheduled` are described in `src/main/resources/META-INF/additional-spring-configuration-metadata.json` — add a new one there
-- `make db-schema` (`backend/scripts/db-schema.sh`, needs Docker) applies the Flyway migrations in version order to a throwaway `postgres:18.6-alpine` and writes the resulting schema to `backend/db-schema/schema.sql` (gitignored) — the file IntelliJ's DDL data source (SQL and JPA inspections) should point at. Not the migration folder itself: the IDE applies those in name order (V10 before V1, V26 before V3) and misses some drops; and not `build/`, which the IDE excludes. Re-run after adding a migration
+- `make db-schema` (`backend/scripts/db-schema.sh`, needs Docker) applies the Flyway migrations in version order to a throwaway `postgres:19.0-alpine` and writes the resulting schema to `backend/db-schema/schema.sql` (gitignored) — the file IntelliJ's DDL data source (SQL and JPA inspections) should point at. Not the migration folder itself: the IDE applies those in name order (V10 before V1, V26 before V3) and misses some drops; and not `build/`, which the IDE excludes. Re-run after adding a migration
 
 ### Frontend (React + Vite)
 ```bash
@@ -498,7 +498,7 @@ One-time `workflow_dispatch` — run on a fresh Ubuntu VPS before the first depl
 1. Updates packages
 2. Installs Java 26 (Temurin) and makes it the default `java` (also upgrades a server still on an older Java; `deploy-backend.yml` refuses to deploy to a server below Java 26)
 3. Installs and enables Nginx
-4. Installs PostgreSQL 18, creates `fate` DB user and `fate` database
+4. Installs PostgreSQL 19, creates `fate` DB user and `fate` database
 5. Creates `fate` system user and `/opt/hand-of-fate/{backend,frontend,bot}/` directories
 6. Registers `fate-backend` and `fate-bot` systemd units with `EnvironmentFile=/opt/hand-of-fate/.env`
 7. Writes Nginx site config: SPA routing (`/`), API proxy (`/api/`), per-IP `limit_req` on `/api/v1/auth/` (legacy), security headers (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy), static asset caching. **Swagger/OpenAPI is not proxied in prod** (also disabled server-side unless `SPRINGDOC_ENABLED=true`).
