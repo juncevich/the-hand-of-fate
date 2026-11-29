@@ -29,8 +29,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 26
-          cache: gradle
 
+      # Keep Gradle caching in one action: setup-java's cache creates ~/.gradle
+      # before setup-gradle and prevents the latter from restoring its cache.
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Lint (spotless)
