@@ -474,6 +474,18 @@ Each project has its own workflow file, triggered on PR and push to `main` via p
 - `k8s.yml`: `k8s-check` on changes to `infra/k8s/**`, `infra/nginx/**`, `infra/monitoring/**`, `docker-compose*.yml`, `k8s-*.sh` — runs `infra/k8s/check.sh` (also `make k8s-check`, needs Go + Docker, no cluster): renders every overlay (kustomize v5.8.3), `kubeconform -strict`, validates the OTel Collector (compose config and the k8s merge), Loki, Tempo and gateway nginx configs with the image versions the manifests pin, checks the Grafana dashboard JSON, requires every third-party image shared by `docker-compose*.yml` and the manifests to use the same tag (bump both together), and runs shellcheck on the k8s scripts.
 - `frontend.yml` also runs `npm run check:api`; backend, frontend and simulation workflows all trigger on `api/openapi.yaml`.
 
+### Publishing PR messages as a bot
+
+Dispatch [Publish PR message](../.github/workflows/publish-pr-message.yml) manually from the default branch using GitHub CLI or the Actions tab. GitHub records the dispatching account in the run and publishes the supplied message as `github-actions[bot]` using the workflow’s built-in token.
+
+```bash
+gh workflow run publish-pr-message.yml -f kind=review -f pr=123 -f commit=FULL_REVIEWED_SHA -F body=@review.md
+gh workflow run publish-pr-message.yml -f kind=comment -f pr=123 -F body=@comment.md
+gh workflow run publish-pr-message.yml -f kind=reply -f pr=123 -f comment_id=456 -F body=@reply.md
+```
+
+Use `gh run watch` for the dispatched run and check the **Publish as GitHub Actions** step for the posted URL. Reviews record a verdict as a GitHub review comment on the current head. Use the numeric ID from a `discussion_r…` link for an inline reply. Before retrying a failed dispatch, check the PR for the message and start a new run only if needed.
+
 ### Deploy workflows (deploy-backend.yml / deploy-frontend.yml / deploy-bot.yml)
 Each component has its own deploy workflow, normally triggered by its CI workflow completing and via `workflow_dispatch`.
 

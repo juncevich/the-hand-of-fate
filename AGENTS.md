@@ -43,6 +43,7 @@ Repository instructions for coding agents working on **The Hand of Fate**, a vot
 
 ### Replies to PR comments
 
+- Publish agent reviews and comments through the [manual GitHub Actions workflow](docs/agent-reference.md#publishing-pr-messages-as-a-bot). If the workflow is unavailable, keep the draft in chat for the owner. Never publish agent-authored messages through the owner’s account.
 - During an active PR task, check new GitHub review threads when checking CI and before reporting readiness. After handoff, the owner can send the PR or comment link in chat and ask for a reply.
 - Read the thread and the referenced diff before replying. Answer in the same GitHub thread. For a requested change, reply with the fix and commit or explain the current behavior and why the change is unnecessary. For a question, explain the relevant behavior and point to the code or test that supports it.
 - Check the thread for an existing reply before posting again. Leave resolution to the reviewer unless the owner asks you to resolve it. Track blocking feedback until it is addressed.
