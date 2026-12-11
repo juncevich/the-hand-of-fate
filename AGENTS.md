@@ -33,6 +33,21 @@ Repository instructions for coding agents working on **The Hand of Fate**, a vot
 - Frontend pages use custom hooks for server state; React Query handles server state, Zustand handles session/theme. Mark intentionally unawaited promises with `void`.
 - Use existing MockK and standalone MockMvc conventions for unit tests. Integration tests live in `backend/src/integrationTest/` and use Testcontainers.
 
+## GitHub workflow
+
+1. Reuse or open a repository Issue before implementation. Record the goal, scope, and verifiable acceptance criteria. Use the Issue as the card on the existing GitHub Project when available. Move it through Backlog, In Progress, In Review, and Done as work progresses.
+2. Start a dedicated branch from current `origin/main`, for example `feature/123-vote-history` or `chore/123-update-harness`. Use a separate checkout when the current working tree contains unrelated changes.
+3. Review your own diff against the Issue and run the applicable checks from `release-checklist`. Open a PR against `main` and link it with `Closes #123` when it completes the Issue. Use draft status while work is in progress. Record the checks actually run and any failures or gaps.
+4. Once the PR is ready for review, delegate a read-only review to a separate [reviewer agent](.agents/reviewer.md). Give it the Issue, base and current PR head commit, full diff, and check results. Publish the reviewer’s findings and verdict on the PR with the reviewed commit. After fixes, request a new review of the updated head.
+5. Track CI and review threads until applicable checks pass, the latest head has a passing independent review, and blocking feedback is addressed. Report the PR link and readiness. Leave the merge to the repository owner unless they explicitly authorize it. Confirm the Issue and Project status after the merge when following up.
+
+### Replies to PR comments
+
+- Publish agent reviews and comments through the [manual GitHub Actions workflow](docs/agent-reference.md#publishing-pr-messages-as-a-bot). If the workflow is unavailable, keep the draft in chat for the owner. Never publish agent-authored messages through the owner’s account.
+- During an active PR task, check new GitHub review threads when checking CI and before reporting readiness. After handoff, the owner can send the PR or comment link in chat and ask for a reply.
+- Read the thread and the referenced diff before replying. Answer in the same GitHub thread. For a requested change, reply with the fix and commit or explain the current behavior and why the change is unnecessary. For a question, explain the relevant behavior and point to the code or test that supports it.
+- Check the thread for an existing reply before posting again. Leave resolution to the reviewer unless the owner asks you to resolve it. Track blocking feedback until it is addressed.
+
 ## Choose the relevant skill
 
 Skills live in `.agents/skills/<name>/SKILL.md`.

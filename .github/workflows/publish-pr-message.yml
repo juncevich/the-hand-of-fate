@@ -1,0 +1,80 @@
+name: Publish PR message
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Message to publish
+        required: true
+        type: choice
+        options: [review, comment, reply]
+      pr:
+        description: Pull request number
+        required: true
+        type: string
+      body:
+        description: Markdown to publish
+        required: true
+        type: string
+      commit:
+        description: Reviewed head SHA (required for review)
+        type: string
+      comment_id:
+        description: Diff comment ID (required for reply)
+        type: string
+
+permissions:
+  pull-requests: write
+
+jobs:
+  publish:
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Publish as GitHub Actions
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLICATION_KIND: ${{ inputs.kind }}
+          PULL_NUMBER: ${{ inputs.pr }}
+          MESSAGE_BODY: ${{ inputs.body }}
+          REVIEW_COMMIT: ${{ inputs.commit }}
+          COMMENT_ID: ${{ inputs.comment_id }}
+        run: |
+          fail() {
+            echo "::error::$1"
+            exit 1
+          }
+
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 ]] || fail 'Check the PR before dispatching again. Reruns could duplicate a message.'
+          [[ "$PULL_NUMBER" =~ ^[1-9][0-9]*$ ]] || fail 'Enter a valid pull request number.'
+          [[ "$MESSAGE_BODY" =~ [^[:space:]] ]] || fail 'Enter a message body.'
+
+          repository="repos/$GITHUB_REPOSITORY"
+          pull="$repository/pulls/$PULL_NUMBER"
+          pr_data=$(gh api "$pull")
+
+          case "$PUBLICATION_KIND" in
+            review)
+              current_head=$(jq -er '.head.sha' <<< "$pr_data")
+              [[ "$REVIEW_COMMIT" == "$current_head" ]] || fail 'The reviewed commit must match the current PR head.'
+              gh api --method POST "$pull/reviews" -f event=COMMENT \
+                -f "commit_id=$REVIEW_COMMIT" -f "body=$MESSAGE_BODY" --jq .html_url
+              ;;
+            comment)
+              gh api --method POST "$repository/issues/$PULL_NUMBER/comments" \
+                -f "body=$MESSAGE_BODY" --jq .html_url
+              ;;
+            reply)
+              [[ "$COMMENT_ID" =~ ^[1-9][0-9]*$ ]] || fail 'Enter a valid diff comment ID.'
+              comment_data=$(gh api "$repository/pulls/comments/$COMMENT_ID")
+              pr_url=$(jq -er '.url' <<< "$pr_data")
+              comment_pr=$(jq -er '.pull_request_url' <<< "$comment_data")
+              [[ "$comment_pr" == "$pr_url" ]] || fail 'The diff comment belongs to a different pull request.'
+              thread_id=$(jq -er '.in_reply_to_id // .id' <<< "$comment_data")
+              gh api --method POST "$pull/comments/$thread_id/replies" \
+                -f "body=$MESSAGE_BODY" --jq .html_url
+              ;;
+            *) fail 'Unknown publication kind.' ;;
+          esac
